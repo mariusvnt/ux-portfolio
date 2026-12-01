@@ -1473,7 +1473,7 @@ html:has(.lightbox[open]) {
   }
 
   .project > * + * {
-    margin-block-start: calc(2 * var(--space-3));
+    margin-block-start: calc(2 * var(--space-4));
   }
 
   .steps {

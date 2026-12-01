@@ -11,8 +11,20 @@
     <link rel="icon" href="/favicon.png" type="image/png" sizes="32x32" media="(prefers-color-scheme: light)" />
     <link rel="icon" href="/favicon-dark.png" type="image/png" sizes="32x32" media="(prefers-color-scheme: dark)" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <meta name="description" content="UX portfolio of Marius Viennot: em·ji·ve, Folder manager (a Google Drive add-on), and ACE." />
+    <meta name="description" content="UX design portfolio" />
     <meta name="author" content="Marius Viennot" />
+    <!-- The preview shown when the site's link is shared. Its addresses
+         are absolute, as link previews require; the image is made by
+         scripts/og-image.mjs. -->
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://mariusvnt.github.io/ux-portfolio/" />
+    <meta property="og:title" content="Marius Viennot" />
+    <meta property="og:description" content="UX design portfolio" />
+    <meta property="og:image" content="https://mariusvnt.github.io/ux-portfolio/og-image.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Marius Viennot" />
+    <meta name="twitter:card" content="summary_large_image" />
     <script type="module" src="/src/main.js"></script>
   </head>
   <body>
@@ -29,8 +41,7 @@
       project), one .row each: label on the left, value on the right.
       Each project sub-section (Decisions, User feedback,
       Result) is a .row too, its section title and text in the right
-      column. The hero visual comes first, right after the project's
-      header, and spans the full width. Decisions and User feedback are .decisions lists of short
+      column. Decisions and User feedback are .decisions lists of short
       paragraphs with no titles, in dark grey, their important part in
       <strong> (black).
 
@@ -162,8 +173,9 @@
              is) is shown beside the device, with the decisions and user
              feedback whose data-steps name its data-step, each point
              with one step only, listed in step order. Next moves to the
-             next step (from the last, to the first), Back to the one
-             before (from the first, to the last); a progress bar above
+             next step, Back to the one before; the steps don't loop, so
+             Back is greyed out on the first and Next on the last; a
+             progress bar above
              shows where the visitor is; they flank the step's title,
              which slides in from the side of the button pressed.
              Recordings, in public/media/emjive/ (named after the page
@@ -172,9 +184,9 @@
              screen, along its right edge, like a scroll bar (src/main.js), moves
              through the one shown, back and forth. Each opens at its
              beginning, its poster being its first frame. The PDF shows
-             every step at once: the phone's screens side by side,
-             numbered (src/main.js), with every decision and feedback
-             point below, numbered after its step.
+             every step, at most three to a page (src/main.js): the
+             phone's screens stacked on the left, each with its decisions
+             and its user feedback in two columns beside it.
              The section title, Result, sits on one line with the toggle,
              left of it. The toggle shows the phone (off, the default)
              or the MacBook (on). The words beside it are for the eye and
@@ -188,6 +200,7 @@
                 <button type="button" class="device-switch__toggle" role="switch" aria-checked="false" aria-label="Desktop version"><span class="device-switch__knob"></span></button>
                 <span class="device-switch__label" data-device="desktop" aria-hidden="true">Desktop</span>
               </p>
+              <p class="device-switch__intro">A gallery and a shop at once: a strong art direction, between lab and museum, shows each ring as a study, while shortcuts take visitors who only came to shop straight to their purchase.</p>
             </div>
           </div>
 
@@ -325,48 +338,7 @@
                   <li data-steps="home">The home panel has one action for each turn in a project's life: <strong>New project</strong> creates its folder tree, either in negotiation or directly as a running project, <strong>Mark as won</strong> turns a project in negotiation into a running one, and <strong>Close a project</strong> marks it as finished or lost.</li>
                   <li data-steps="home">Folders created before the add-on don't all follow the naming convention. A <strong>Maintenance section</strong> shows the ones that don't and lets the user fix them.</li>
                   <li data-steps="new">The add-on reads the folder structure and the templates from <strong>a single source of truth</strong>, so changing the agency's conventions means editing one place.</li>
-                  <li data-steps="new">
-                    <figure class="tree">
-                      <figcaption class="tree__caption">Every new project gets <strong>the same folder tree</strong>. Project ID, Client, Type and Project Name come from the form; documents tagged Template are copied from the agency's templates.</figcaption>
-                      <ul class="tree__list">
-                        <li>
-                          Project ID Client - Type - Project Name
-                          <ul>
-                            <li>0 - Comptabilité</li>
-                            <li>1 - Devis et factures</li>
-                            <li>2 - Behind the scenes</li>
-                            <li>
-                              Project ID Client x Guisarde - Project Name
-                              <ul>
-                                <li>
-                                  0 - Juridique
-                                  <ul>
-                                    <li>Project ID Project Name - Droit à l'image <span class="tree__tag secondary-title">Template</span></li>
-                                  </ul>
-                                </li>
-                                <li>
-                                  1 - Gestion du projet
-                                  <ul>
-                                    <li>Project ID Project Name - Comptes rendus <span class="tree__tag secondary-title">Template</span></li>
-                                    <li>Project ID Project Name - Retroplanning <span class="tree__tag secondary-title">Template</span></li>
-                                  </ul>
-                                </li>
-                                <li>
-                                  2 - Ressources
-                                  <ul>
-                                    <li>0 - Documents</li>
-                                    <li>1 - Images &amp; Videos</li>
-                                    <li>2 - Charte graphique</li>
-                                  </ul>
-                                </li>
-                                <li>3 - Livrables</li>
-                              </ul>
-                            </li>
-                          </ul>
-                        </li>
-                      </ul>
-                    </figure>
-                  </li>
+                  <li data-steps="new">Every new project gets <strong>the same folder tree</strong>, named from what the form asks, with the agency's template documents copied into it.</li>
                   <li data-steps="won">A project in negotiation has no project ID: <strong>one is only generated once it is running</strong>. So Mark as won asks for it, from the quoting software.</li>
                   <li data-steps="close">Closing a project asks whether it is finished or lost. <strong>The two are kept apart</strong>: each goes to its own parent folder.</li>
                 </ul>
@@ -403,36 +375,66 @@
           <div class="row">
             <h2 id="ace-title" class="row__title main-title">ACE</h2>
             <div class="row__content">
-              <p>Blender add-on that turns live audio into animation data through a node-based interface. Blender alone only bakes audio files into keyframes.</p>
+              <p>When I built ACE, in late 2025, Blender had very limited support for audio. The only workflow was to bake a file's loudness into keyframes and drive animations from them: no live preview, no modular audio analysis (only loudness) and no real-time possibilities.</p>
+              <p>So I built my own audio-to-data add-on through Blender's Python API.</p>
             </div>
           </div>
         </header>
 
-        <figure class="media todo">
-          <div class="media__frame">Hero visual: the node interface driving an animation from audio</div>
-        </figure>
-
-        <div class="steps">
-          <section class="row">
+        <!-- The add-on, in steps like the other projects' journeys:
+             Blender's whole window, one capture per step, on a desktop
+             monitor (public/media/devices/monitor-24.webp). The captures
+             come from one working scene (a 4 min 20 s track at 134 BPM);
+             scripts/ace-screens.py makes them. -->
+        <section class="result" aria-labelledby="ace-result">
+          <div class="row">
             <div class="row__content step">
-              <h3 class="secondary-title">Decisions</h3>
-              <ul class="decisions">
-                <li>I built a <strong>node-based system on top of the add-on's UI panels</strong>, so the engine slots into Geometry Nodes workflows, which already run on nodes.</li>
-                <li><strong>Each feature appears when the typical workflow reaches it</strong>, so new users learn the tool by using it instead of facing every option at once.</li>
-                <li>An <strong>Audio Preview node</strong> plays the sound as the node chain filters it, so the user can hear which part of the music an animation is reacting to.</li>
-                <li>The audio analysis <strong>runs in separate processes</strong>, away from Blender's interface, so the viewport doesn't stall while the music plays.</li>
-                <li>The add-on's preferences list the libraries it needs and <strong>install the missing ones with one button</strong>.</li>
-              </ul>
+              <h3 id="ace-result" class="secondary-title">Result</h3>
+              <p>ACE (Audio Core Engine) is a core set of audio operators: users build node trees, and the results drive any Blender node editor on every frame, in real time.</p>
             </div>
-          </section>
+          </div>
 
-          <section class="row">
-            <div class="row__content step">
-              <h3 class="secondary-title">Result</h3>
-              <p>An audio analysis engine with a set of operators inspired by TouchDesigner, the industry leader, in a node-based interface that integrates cleanly with Blender's Geometry Nodes editor for real-time 3D geometry manipulation.</p>
+          <div class="media journey">
+            <div class="journey__device journey__device--monitor">
+              <div class="device device--monitor">
+                <div class="device__screen">
+                  <img class="screen__media" data-step="add" src="/media/ace/add-menu.webp" width="2560" height="1443" data-title="Add menu" alt="Blender's Geometry Nodes editor with the Add menu open: Blender's own categories, then Audio Core Engine, whose submenu holds Input, Output, Audio and Controllers." />
+                  <img class="screen__media" data-step="loudness" src="/media/ace/loudness.webp" width="2560" height="1443" data-title="Loudness" alt="A Loudness node selected in the node graph. The sidebar describes its output: the RMS level of each frame, from 0 (-70 dB and below) to 1 (0 dB), linear in dB." loading="lazy" hidden />
+                  <img class="screen__media" data-step="gate" src="/media/ace/gate.webp" width="2560" height="1443" data-title="Gate" alt="A Gate node selected. The sidebar describes its outputs: Open is true from the input crossing Threshold until it falls below Re-arm Level, Hit is true only on the frame the gate opens, Count is the number of Hits so far." loading="lazy" hidden />
+                  <img class="screen__media" data-step="follow" src="/media/ace/envelope-follow.webp" width="2560" height="1443" data-title="Envelope, Follow mode" alt="An Envelope node in Follow mode, showing Attack, Hold and Release. The sidebar reads: the input, smoothed: it rises over Attack, holds its peak for Hold, then falls over Release." loading="lazy" hidden />
+                  <img class="screen__media" data-step="spring" src="/media/ace/envelope-spring.webp" width="2560" height="1443" data-title="Envelope, Spring mode" alt="The same Envelope node in Spring mode, now showing Speed and Bounce. The sidebar reads: the input, followed like a weight on a spring." loading="lazy" hidden />
+                  <img class="screen__media" data-step="ignored" src="/media/ace/ignored-link.webp" width="2560" height="1443" data-title="Ignored link" alt="A red link from Scene Time's Seconds into a Loudness node's Window input. The sidebar warns: Window (s) comes from Scene Time, which changes every frame: ACE needs a constant here, so its own value, 0.4, is used." loading="lazy" hidden />
+                  <img class="screen__media" data-step="source" src="/media/ace/source.webp" width="2560" height="1443" data-title="Audio source" alt="The whole node graph, from the audio source on the left. The sidebar shows latency, CPU and GPU, the detected BPM (134), beats per bar and first downbeat with a Re-detect Features button, and the engine's operators as a tree." loading="lazy" hidden />
+                  <img class="screen__media" data-step="preview" src="/media/ace/audio-preview.webp" width="2560" height="1443" data-title="Audio Preview" alt="An Audio Preview node plugged into the High band of a three-band Splitter. The sidebar offers Enable and Disable, and says to play the timeline to hear this branch." loading="lazy" hidden />
+                </div>
+                <img class="device__frame" src="/media/devices/monitor-24.webp" width="1551" height="1141" alt="" />
+              </div>
             </div>
-          </section>
-        </div>
+            <div class="journey__side">
+              <div class="journey__text">
+                <div class="journey__head">
+                  <button type="button" class="journey__prev screen-only" hidden>Back</button>
+                  <div class="journey__slot">
+                    <p class="journey__title" aria-live="polite">Add menu</p>
+                  </div>
+                  <button type="button" class="journey__next screen-only" hidden>Next</button>
+                </div>
+              </div>
+              <div class="journey__notes">
+                <ul class="decisions">
+                  <li data-steps="add">ACE has no window of its own: its nodes are <strong>ordinary node groups in Blender's own editors</strong>, in the Add menu beside Blender's categories, in link-drag search and inside the user's own groups. Artists already know these editors, and their work stays in one file.</li>
+                  <li data-steps="loudness"><strong>Every measurement runs from 0 to 1</strong>, each on the scale the ear hears it: loudness linear in dB from -70 dB, pitch and brightness on a log scale. Swapping Loudness for Brightness breaks nothing downstream, and a Gate's threshold always means the same thing.</li>
+                  <li data-steps="gate">The controllers are <strong>named for what the artist wants, not for signal processing</strong>: Envelope, Gate and Running Total, with outputs like Open, Hit, Count and Total. Each output has a one-line description in the sidebar: "Hit: true only on the frame the gate opens."</li>
+                  <li data-steps="follow spring"><strong>A node shows only the inputs its mode uses</strong>: an Envelope in Follow shows Attack, Hold and Release, in Spring it shows Speed and Bounce, and its description changes with it. A linked input always stays visible, so nothing on screen silently does nothing.</li>
+                  <li data-steps="ignored">When ACE can't use a link, it <strong>draws the link red and says why</strong> on the selected node, and what it does instead: "ACE needs a constant here, so its own value, 0.4, is used." The rule is learned where it is broken, without any documentation.</li>
+                  <li data-steps="source">The sidebar <strong>shows what the engine computes</strong>, as a tree from the source down, beside live latency, CPU and GPU, so users can check their idea of the scene against the engine's and see why it is slow. Changes compile by themselves after a short pause, with no Apply button.</li>
+                  <li data-steps="source">BPM, beats per bar and the first downbeat are <strong>detected when a file is loaded, and stay the user's to change</strong>: a typed value is never overwritten; only Re-detect Features replaces it.</li>
+                  <li data-steps="preview">An <strong>Audio Preview node plays any branch</strong>, the low band alone for example, while the timeline runs, muting ACE's own Sequencer strip until it stops. Whether a band really is the kick is answered by listening, not by reading a graph.</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </section>
 
         <dl class="details">
           <div class="row">

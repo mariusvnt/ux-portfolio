@@ -22,6 +22,15 @@ try {
   // on the PDF's tab: use the file name so the tab reads the same.
   await page.evaluate((title) => (document.title = title), path.basename(OUT_FILE));
 
+  // Lay the page out as printed (A4 landscape, in CSS pixels), then split
+  // each project's steps into pages by the room each one has.
+  await page.emulateMedia({ media: 'print' });
+  await page.setViewportSize({ width: 1123, height: 794 });
+  await page.evaluate(async () => {
+    await document.fonts.ready;
+    for (const journey of document.querySelectorAll('.journey')) journey.paginate();
+  });
+
   await mkdir(path.dirname(OUT_FILE), { recursive: true });
   await page.pdf({
     path: OUT_FILE,

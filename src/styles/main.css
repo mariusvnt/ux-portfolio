@@ -379,16 +379,6 @@ main {
   margin-inline-end: calc(-1 * var(--bleed-end));
 }
 
-.media__frame {
-  aspect-ratio: var(--media-ratio);
-  height: var(--media-height);
-  display: grid;
-  place-items: center;
-  padding: var(--space-4);
-  text-align: center;
-  background: var(--white);
-}
-
 /* ---------- Screens ----------
    A screen (a recording, a screenshot or a design board) with, when
    it stands alone, a short caption below. */
@@ -527,6 +517,20 @@ div.screen__media {
   --device-screen-radius: var(--laptop-screen-radius);
 }
 
+/* A desktop monitor (ACE): Blender's whole window on its screen. */
+.device--monitor {
+  --device-ratio: var(--monitor-ratio);
+  --device-screen-top: var(--monitor-screen-top);
+  --device-screen-right: var(--monitor-screen-right);
+  --device-screen-bottom: var(--monitor-screen-bottom);
+  --device-screen-left: var(--monitor-screen-left);
+  --device-screen-radius: var(--monitor-screen-radius);
+}
+
+.device--monitor .device__screen {
+  background: var(--monitor-screen-colour);
+}
+
 /* ---------- Peek ----------
    A MacBook of which only the right side shows: its last third
    whole, then a short fade to transparency towards the left, over the
@@ -564,8 +568,6 @@ div.screen__media {
   column-gap: var(--journey-gap);
   row-gap: var(--space-4);
   align-items: start;
-  /* On paper, the device and its decisions stay on one page. */
-  break-inside: avoid;
 }
 
 .journey__device {
@@ -582,21 +584,25 @@ div.screen__media {
   --journey-device-width: var(--journey-panel-width);
 }
 
-/* The MacBook takes the whole row, ending at the content's right edge
-   (the journey runs no further, unlike the phone's): the side follows
-   below it. */
-.journey:has(> .journey__device--laptop:not([hidden])) {
+.journey__device--monitor {
+  --journey-device-width: var(--journey-monitor-width);
+}
+
+/* The MacBook, or the monitor, takes the whole row, ending at the
+   content's right edge (the journey runs no further, unlike the
+   phone's): the side follows below it. */
+.journey:has(> :is(.journey__device--laptop, .journey__device--monitor):not([hidden])) {
   grid-template-columns: minmax(0, 1fr);
   padding-inline-end: var(--bleed-end);
 }
 
-.journey:has(> .journey__device--laptop:not([hidden])) .journey__side {
+.journey:has(> :is(.journey__device--laptop, .journey__device--monitor):not([hidden])) .journey__side {
   padding-inline-end: 0;
 }
 
-/* Under the MacBook, the progress bar and Back, title, Next run its
-   whole width, out to the content's right edge. */
-.journey:has(> .journey__device--laptop:not([hidden])) .journey__text {
+/* Under the MacBook or the monitor, the progress bar and Back, title,
+   Next run its whole width, out to the content's right edge. */
+.journey:has(> :is(.journey__device--laptop, .journey__device--monitor):not([hidden])) .journey__text {
   max-width: none;
 }
 
@@ -733,89 +739,70 @@ div.screen__media {
   }
 }
 
-/* On paper every step shows at once: the phone's screens side by side
-   (.journey__strip, made by src/main.js), each numbered under it with
-   its title, then every decision and feedback point, numbered after
-   its step (hanging in the margin), in the small text of captions,
-   flowing through three columns, so the screens, the points and the
-   project's details share a page. The devices and the step's title are
-   website only. A point never splits, and a title stays with its first
-   point. */
+/* On paper every step shows, at most three to a page
+   (.journey__sheets, made by src/main.js): the screens stacked in a
+   column on the left, each under its title, then each one's decisions,
+   then its user feedback, in columns of their own, named on the first
+   page only. The devices, the step's title and the lists beside them are
+   website only. A sheet never splits, and each after the first opens a
+   page. */
 @media print {
   .journey {
-    grid-template-columns: minmax(0, 1fr);
-    row-gap: var(--space-4);
+    display: block;
   }
 
   .journey__device,
-  .journey__text {
+  .journey__side {
     display: none;
   }
 
-  .journey__strip {
-    list-style: none;
-    margin: 0;
-    padding: 0;
+  .journey__sheet {
     display: grid;
-    grid-auto-flow: column;
-    grid-auto-columns: var(--journey-strip-width);
-    gap: var(--space-3);
+    grid-template-columns: var(--sheet-visual-width) repeat(var(--sheet-text-columns), minmax(0, 1fr));
+    align-items: start;
+    column-gap: var(--space-5);
+    break-inside: avoid;
   }
 
-  .journey__strip--panel {
-    --journey-strip-width: var(--journey-panel-strip-width);
+  .journey__sheet + .journey__sheet {
+    break-before: page;
   }
 
-  .journey__strip--panel .screen__media {
+  /* Each step's title, over its screen, styled as on the website. */
+  .journey__step {
+    margin-block-end: var(--space-1);
+  }
+
+  /* Space between steps, and under the column names. */
+  .journey__step:not(:first-child),
+  .journey__column ~ .journey__step {
+    margin-block-start: var(--space-3);
+  }
+
+  /* The first point's capitals start at the screen's top edge. */
+  .journey__sheet .decisions > li:first-child {
+    text-box: trim-start cap alphabetic;
+  }
+
+  .journey__sheets--panel {
+    --sheet-visual-width: var(--sheet-panel-width);
+  }
+
+  .journey__sheets--panel .screen__media {
     aspect-ratio: var(--panel-view-ratio);
     object-view-box: var(--panel-view-box);
   }
 
-  /* The Folder manager's feedback is short: it stays whole in its
-     column, with its title. */
-  .journey__strip--panel ~ .journey__side > .journey__notes + .journey__notes {
-    break-inside: avoid;
+  .journey__sheets--monitor {
+    --sheet-visual-width: var(--sheet-monitor-width);
   }
 
-  .journey__number {
-    margin-inline-end: var(--space-2);
-    color: var(--black);
+  .journey__sheets--monitor .screen__media {
+    aspect-ratio: var(--monitor-screen-ratio);
   }
 
-  .journey__side {
-    display: block;
-    columns: 3;
-    column-gap: var(--space-5);
-    padding-inline-end: 0;
-  }
-
-  .journey .decisions > li[data-number] {
-    position: relative;
-    padding-inline-start: var(--space-4);
-  }
-
-  .journey .decisions > li[data-number]::before {
-    content: attr(data-number);
-    position: absolute;
-    inset-inline-start: 0;
-    color: var(--black);
-  }
-
-  .journey__notes + .journey__notes {
-    margin-block-start: var(--space-2);
-  }
-
-  .journey__notes h3 {
-    break-after: avoid;
-  }
-
-  .journey .decisions > li {
-    font: var(--text-small);
-    break-inside: avoid;
-  }
-
-  .journey .decisions strong {
-    font: var(--text-small-emphasis);
+  .journey__column {
+    margin: 0;
   }
 }
 
@@ -837,6 +824,13 @@ div.screen__media {
 
 .journey__prev .arrow {
   margin-inline: 0 var(--icon-gap);
+}
+
+/* At an end of the steps, or of the full-screen view's, the button with
+   nowhere to go is greyed like the empty part of the progress bar. */
+:is(.journey__prev, .journey__next, .lightbox__prev, .lightbox__next)[aria-disabled="true"] {
+  color: var(--chrome-track);
+  cursor: default;
 }
 
 /* ---------- Scrubber (website only) ----------
@@ -1059,12 +1053,19 @@ html:has(.lightbox[open]) {
   --scrubber-inset: var(--laptop-scrubber-inset);
 }
 
-.lightbox__screen:is([data-kind="phone"], [data-kind="desktop"]) {
+.lightbox__screen[data-kind="monitor"] {
+  --device-ratio: var(--monitor-ratio);
+  --device-screen-top: var(--monitor-screen-top);
+  --device-screen-right: var(--monitor-screen-right);
+  --device-screen-bottom: var(--monitor-screen-bottom);
+}
+
+.lightbox__screen:is([data-kind="phone"], [data-kind="desktop"], [data-kind="monitor"]) {
   width: min(100%, 100cqh * var(--device-ratio));
   height: auto;
 }
 
-.lightbox__screen:is([data-kind="phone"], [data-kind="desktop"]) > .device {
+.lightbox__screen:is([data-kind="phone"], [data-kind="desktop"], [data-kind="monitor"]) > .device {
   width: 100%;
   height: auto;
   max-height: none;
@@ -1185,17 +1186,33 @@ html:has(.lightbox[open]) {
 }
 
 /* The Result section: its title line, then the device(s), spaced like
-   the project's sections. On paper it opens a page, so its title and
-   the device with its text stay together, unsplit. */
+   the project's sections. On paper it follows the project's header when
+   a step fits there, else opens a page. */
 .result {
   display: grid;
   gap: var(--space-5);
 }
 
 @media print {
+  /* Block flow rather than a grid: a grid doesn't grow for the page
+     breaks forced inside it, and what follows would overlap. */
   .result {
+    display: block;
     break-before: page;
-    gap: var(--space-4);
+  }
+
+  .result > * + * {
+    margin-block-start: var(--space-3);
+  }
+
+  /* With no toggle on paper, nothing to pull the sheet up to. */
+  .result > .device-switch {
+    margin-block-end: 0;
+  }
+
+  /* Set by src/main.js when a step fits under the project's header. */
+  .result.result--follows {
+    break-before: auto;
   }
 }
 
@@ -1207,6 +1224,15 @@ html:has(.lightbox[open]) {
   justify-content: space-between;
   align-items: center;
   gap: var(--space-2) var(--space-5);
+}
+
+/* The Result's description, on its own line under the title's: a whole
+   line wide, its text kept to the measure by padding (a max-width would
+   let it share the title's line). */
+.device-switch .row__content > .device-switch__intro {
+  flex-basis: 100%;
+  max-width: none;
+  padding-inline-end: max(0px, 100% - var(--measure));
 }
 
 .device-switch__control {
@@ -1290,39 +1316,6 @@ html:has(.lightbox[open]) {
   color: var(--dark-grey);
 }
 
-/* ---------- Folder tree ----------
-   A nested list of folders and documents. Levels are shown by
-   indentation only (no connector lines), and nothing is highlighted;
-   documents copied from a template get a tag. It
-   is one of the Decisions: its caption, first, reads as the point, in
-   the points' grey, and the tree below in black. */
-.tree {
-  display: grid;
-  gap: var(--space-3);
-}
-
-.tree ul {
-  list-style: none;
-}
-
-.tree__list {
-  font: var(--text-tree);
-  color: var(--black);
-}
-
-.tree ul ul {
-  padding-inline-start: var(--tree-indent);
-}
-
-.tree__tag {
-  margin-inline-start: var(--space-2);
-  color: var(--off-black);
-}
-
-.tree__caption {
-  max-width: var(--measure);
-}
-
 /* ---------- Column lines (test; website and PDF) ----------
    A vertical hairline on the right edge of the left column, one
    segment per section: from the big title's baseline, where it meets
@@ -1350,6 +1343,14 @@ html:has(.lightbox[open]) {
     inset var(--meta-column-end) 0 0 var(--line-color);
 }
 
+/* Each big title stands a little above its horizontal line: level with
+   it, the title looked lower than the line. Moved without taking the
+   line, or the mask below, with it. */
+.row__title.main-title {
+  position: relative;
+  top: calc(-1 * var(--title-lift));
+}
+
 /* ...masked from the section's top down to the title's baseline. The
    mask is an empty inline-block at the start of the title: its
    baseline is its bottom edge, so it stands on the title's baseline,
@@ -1366,6 +1367,7 @@ html:has(.lightbox[open]) {
   display: inline-block;
   position: relative;
   z-index: -1;
+  top: var(--title-lift);
   left: calc(-1.5 * var(--column-gap));
   width: var(--column-gap);
   height: var(--title-mask);
@@ -1464,9 +1466,14 @@ html:has(.lightbox[open]) {
     box-decoration-break: clone;
   }
 
+  /* Block flow, as for .result. */
   .project {
+    display: block;
     break-before: page;
-    gap: calc(2 * var(--space-4));
+  }
+
+  .project > * + * {
+    margin-block-start: calc(2 * var(--space-3));
   }
 
   .steps {
@@ -1481,7 +1488,6 @@ html:has(.lightbox[open]) {
 
   .row,
   .step,
-  .tree,
   .decisions > li {
     break-inside: avoid;
   }

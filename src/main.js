@@ -302,6 +302,14 @@ if (main && coverTitle) {
 
 const clamp = (value, min, max) => Math.min(Math.max(value, min), max);
 
+// The most steps a page of the PDF holds (see the journeys below).
+const STEPS_PER_SHEET = 3;
+
+// A Back or Next button with nowhere to go: greyed out (see main.css) and
+// inert. Not the disabled attribute, which would drop the keyboard's
+// focus on reaching an end.
+const setEnded = (button, ended) => button.setAttribute('aria-disabled', String(ended));
+
 // A scroll bar for recordings (.scrubber), inside the Result device's screen
 // and in the full-screen view. Recordings never play by themselves: the
 // bar, like a scroll bar, moves through the one attached, back and
@@ -503,14 +511,15 @@ const createStories = (count) => {
   };
 };
 
-// A journey (.journey: em·ji·ve's buying journey, and the Folder
-// manager's steps, in a peeking MacBook): the work in a device (a
+// A journey (.journey: em·ji·ve's buying journey, the Folder
+// manager's steps, in a peeking MacBook, and ACE's, in a monitor): the work in a device (a
 // phone, or a MacBook: one .journey__device each, the other hidden by
 // the device switch below), its screens the steps of the journey, one
 // shown at a time. Every device holds the same steps in the same order,
 // and they share the step shown, so switching device keeps it. Above, a
 // progress bar; then Back, the step's title (data-title) and
-// Next, both ways round; then the decisions and user feedback whose
+// Next, which don't loop (Back is greyed out on the first step, Next on
+// the last); then the decisions and user feedback whose
 // data-steps name its data-step (a list with none for the step hides
 // with its title).
 // Recordings get the scroll bar inside their device's screen, and open
@@ -532,26 +541,130 @@ for (const journey of document.querySelectorAll('.journey')) {
   let index = 0;
   const shown = () => devices.find((device) => !device.element.hidden) ?? devices[0];
 
-  // For the PDF (.journey__strip, print only): every step at once, the
-  // phone's screens side by side, each numbered under it with its
-  // title; each decision and feedback point gets its step's number.
+  // For the PDF (.journey__sheets, print only): every step, in sheets of
+  // at most STEPS_PER_SHEET, one sheet to a page, the first on the
+  // project's first page when a step fits there (journey.paginate,
+  // below). Each step is a line:
+  // the phone's screen under its title, stacked in the left column, then
+  // its decisions, then its user feedback, each in its own column, named
+  // on the first sheet only. A point about several steps spans theirs.
   const phone = devices[0].screens;
-  const strip = document.createElement('ol');
-  strip.className = 'journey__strip print-only';
-  if (devices[0].element.classList.contains('journey__device--panel')) strip.classList.add('journey__strip--panel');
-  phone.forEach((screen, i) => {
-    const item = document.createElement('li');
-    item.innerHTML = `<figure class="screen"><img class="screen__media" alt="" /><figcaption><span class="journey__number">${i + 1}</span></figcaption></figure>`;
-    item.querySelector('img').src = screen.tagName === 'VIDEO' ? screen.poster : screen.src;
-    item.querySelector('figcaption').append(screen.dataset.title ?? '');
-    strip.append(item);
-  });
-  journey.querySelector('.journey__side').before(strip);
-  for (const note of notes) {
-    const about = note.dataset.steps.split(' ');
-    const i = phone.findIndex((screen) => about.includes(screen.dataset.step));
-    if (i >= 0) note.dataset.number = i + 1;
+  const groups = [...journey.querySelectorAll('.journey__notes')].map((group) => ({
+    label: group.querySelector('h3')?.textContent ?? 'Decisions',
+    notes: [...group.querySelectorAll('.decisions > li[data-steps]')],
+  }));
+  const sheets = document.createElement('div');
+  sheets.className = 'journey__sheets print-only';
+  for (const kind of ['panel', 'monitor']) {
+    if (devices[0].element.classList.contains(`journey__device--${kind}`)) sheets.classList.add(`journey__sheets--${kind}`);
   }
+  sheets.style.setProperty('--sheet-text-columns', groups.length);
+  // An element at its place in a sheet's grid.
+  const place = (sheet, element, column, row, span = 1) => {
+    element.style.gridColumn = column;
+    element.style.gridRow = `${row} / span ${span}`;
+    sheet.append(element);
+  };
+  // The sheet of the steps from first on, length of them.
+  const makeSheet = (first, length) => {
+    const sheet = document.createElement('div');
+    sheet.className = 'journey__sheet';
+    const steps = phone.slice(first, first + length);
+    // Each step takes two lines: its title, then its screen, level with
+    // its points. The first sheet's line of column names pushes them down
+    // one.
+    const top = first ? 1 : 2;
+    const line = (i) => top + 2 * i;
+    if (!first) {
+      groups.forEach(({ label }, g) => {
+        const heading = Object.assign(document.createElement('h4'), { className: 'journey__column secondary-title', textContent: label });
+        place(sheet, heading, g + 2, 1);
+      });
+    }
+    steps.forEach((screen, i) => {
+      const name = Object.assign(document.createElement('p'), { className: 'journey__step text-body-strong', textContent: screen.dataset.title ?? '' });
+      const image = Object.assign(document.createElement('img'), { className: 'screen__media', alt: '' });
+      image.src = screen.tagName === 'VIDEO' ? screen.poster : screen.src;
+      place(sheet, name, 1, line(i));
+      place(sheet, image, 1, line(i) + 1);
+    });
+    groups.forEach(({ notes }, g) => {
+      // Each point goes once, beside the first step it names.
+      const cells = new Map();
+      for (const note of notes) {
+        const about = note.dataset.steps.split(' ');
+        const named = phone.flatMap((screen, i) => (about.includes(screen.dataset.step) ? [i] : []));
+        const row = named[0] - first;
+        if (!(row >= 0 && row < steps.length)) continue;
+        if (!cells.has(row)) cells.set(row, { span: 1, points: [] });
+        const cell = cells.get(row);
+        cell.span = Math.max(cell.span, named.filter((i) => i < first + steps.length).length);
+        const point = note.cloneNode(true);
+        point.removeAttribute('data-steps');
+        cell.points.push(point);
+      }
+      for (const [row, { span, points }] of cells) {
+        const list = document.createElement('ul');
+        list.className = 'decisions';
+        list.append(...points);
+        place(sheet, list, g + 2, line(row) + 1, 2 * span - 1);
+      }
+    });
+    return sheet;
+  };
+  // Full sheets until paginated.
+  for (let first = 0; first < count; first += STEPS_PER_SHEET) {
+    sheets.append(makeSheet(first, Math.min(STEPS_PER_SHEET, count - first)));
+  }
+  journey.querySelector('.journey__side').before(sheets);
+
+  // Called by scripts/pdf.mjs, the page laid out for print: fills each
+  // page with as many steps as it has room for. The Result follows the
+  // project's header on its first page, or opens the next one when not
+  // even one step fits there. The last sheet leaves room for the
+  // project's details.
+  journey.paginate = () => {
+    const project = journey.closest('.project');
+    const result = journey.closest('.result');
+    const details = project.querySelector('.details');
+    const probe = document.createElement('div');
+    probe.style.height = 'calc(var(--page-height) - 2 * var(--page-margin-y))';
+    document.body.append(probe);
+    const page = probe.offsetHeight;
+    probe.remove();
+
+    const box = (element) => element.getBoundingClientRect();
+    result.classList.add('result--follows');
+    sheets.replaceChildren();
+    const after = box(details).bottom - box(sheets).bottom;
+    const heightOf = (sheet) => {
+      sheets.append(sheet);
+      const { height } = box(sheet);
+      sheet.remove();
+      return height;
+    };
+    let room = page - (box(sheets).top - box(project).top - parseFloat(getComputedStyle(project).paddingTop));
+    let onFirstPage = true;
+    const chunks = [];
+    for (let first = 0; first < count; ) {
+      let length = 0;
+      while (length < STEPS_PER_SHEET && first + length < count && heightOf(makeSheet(first, length + 1)) <= room) length += 1;
+      if (!length && onFirstPage) {
+        result.classList.remove('result--follows');
+        room = page - (box(sheets).top - box(result).top);
+        onFirstPage = false;
+        continue;
+      }
+      length ||= 1;
+      if (first + length === count && length > 1 && heightOf(makeSheet(first, length)) + after > room) length -= 1;
+      chunks.push([first, length]);
+      first += length;
+      room = page;
+      onFirstPage = false;
+    }
+    sheets.append(...chunks.map(([first, length]) => makeSheet(first, length)));
+  };
+
 
   for (const { screens } of devices) {
     for (const screen of screens) {
@@ -582,14 +695,16 @@ for (const journey of document.querySelectorAll('.journey')) {
       note.classList.toggle('is-current', about.includes('all') || about.includes(step));
     }
     stories.fill(i);
+    setEnded(prev, i === 0);
+    setEnded(next, i === count - 1);
   };
 
   journey.classList.add('journey--live');
   prev.innerHTML = `${ARROW_BACK}Back`;
   next.innerHTML = `Next${ARROW_IN}`;
   prev.hidden = next.hidden = count < 2;
-  prev.addEventListener('click', () => show((index - 1 + count) % count, 'left'));
-  next.addEventListener('click', () => show((index + 1) % count, 'right'));
+  prev.addEventListener('click', () => index > 0 && show(index - 1, 'left'));
+  next.addEventListener('click', () => index < count - 1 && show(index + 1, 'right'));
   show(0);
 
   // For the full-screen view (see below): which step is shown, a way to
@@ -627,7 +742,8 @@ for (const deviceSwitch of document.querySelectorAll('.device-switch')) {
 // window. At the top, a
 // progress bar; a cross at the top right closes the view (Esc
 // too); arrows at the bottom left and right, or the arrow keys, move to
-// the previous or next one, both ways round. Recordings get the same
+// the previous or next one (prototype boards both ways round, a
+// journey's steps from first to last, without looping). Recordings get the same
 // scroll bar as on the page, inside the screen. It is the browser's modal
 // dialog, so focus stays inside while it is open and goes back to what
 // was clicked when it closes. Opened from the device, it moves through
@@ -692,6 +808,7 @@ const lightbox = (() => {
   let items = [];
   let index = 0;
   let onMove = null;
+  let loop = true;
 
   const show = (i) => {
     index = (i + items.length) % items.length;
@@ -705,15 +822,23 @@ const lightbox = (() => {
     scrubber.attach(clip, item.start?.() ?? 0);
     caption.textContent = item.label;
     stories.fill(index);
+    setEnded(prev, !loop && index === 0);
+    setEnded(next, !loop && index === items.length - 1);
     onMove?.(index);
   };
 
-  prev.addEventListener('click', () => show(index - 1));
-  next.addEventListener('click', () => show(index + 1));
+  // One item back or on, unless that runs past an end of a list that
+  // doesn't loop.
+  const go = (by) => {
+    if (loop || items[index + by]) show(index + by);
+  };
+
+  prev.addEventListener('click', () => go(-1));
+  next.addEventListener('click', () => go(1));
   close.addEventListener('click', () => dialog.close());
   dialog.addEventListener('keydown', (event) => {
-    if (event.key === 'ArrowLeft') show(index - 1);
-    else if (event.key === 'ArrowRight') show(index + 1);
+    if (event.key === 'ArrowLeft') go(-1);
+    else if (event.key === 'ArrowRight') go(1);
   });
   // Emptied on closing, so nothing lingers unseen.
   dialog.addEventListener('close', () => {
@@ -724,9 +849,10 @@ const lightbox = (() => {
   });
 
   return {
-    open(list, i, move = null) {
+    open(list, i, { move = null, looping = true } = {}) {
       items = list;
       onMove = move;
+      loop = looping;
       stories = createStories(items.length);
       progress.replaceChildren(stories.element);
       prev.hidden = next.hidden = items.length < 2;
@@ -788,7 +914,13 @@ for (const journey of document.querySelectorAll('.journey')) {
     const screens = [...frame.querySelectorAll('.device__screen > .screen__media')];
     // A peeking MacBook (.peek) opens as it shows on the page.
     const peek = device.querySelector('.peek');
-    const kind = peek ? 'panel' : device.classList.contains('journey__device--laptop') ? 'desktop' : 'phone';
+    const kind = peek
+      ? 'panel'
+      : device.classList.contains('journey__device--monitor')
+        ? 'monitor'
+        : device.classList.contains('journey__device--laptop')
+          ? 'desktop'
+          : 'phone';
     const items = screens.map((screen, i) => ({
       label: screen.dataset.title ?? '',
       kind,
@@ -813,7 +945,7 @@ for (const journey of document.querySelectorAll('.journey')) {
     button.className = 'journey__zoom';
     (peek ? device : frame).append(button);
     button.addEventListener('click', () =>
-      lightbox.open(items, journey.currentStep(), (i) => journey.goToStep(i)),
+      lightbox.open(items, journey.currentStep(), { move: (i) => journey.goToStep(i), looping: false }),
     );
   }
 }

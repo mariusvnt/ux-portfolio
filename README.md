@@ -30,7 +30,24 @@ src/styles/main.css     Components; may only reference tokens and type role clas
 src/assets/fonts/       Self-hosted woff2 fonts
 public/                 Static files copied as-is (images, video)
 scripts/pdf.mjs         Builds, serves and prints the site with headless Chromium
+scripts/ace-screens.py  Makes ACE's screens (public/media/ace/) from the raw Blender captures
+scripts/monitor-frame.py Makes the monitor frame from the iiyama product photo
+scripts/og-image.mjs    Makes the link preview image (public/og-image.png): `node scripts/og-image.mjs`
 ```
+
+## ACE screens
+
+ACE's screens are Blender's whole window, shown on a desktop monitor. The frame,
+`public/media/devices/monitor-24.webp`, is the iiyama ProLite XU2491H product photo with its white
+background, the picture on its screen, the logo and the button labels on its chin taken out
+(`python scripts/monitor-frame.py <photo.jpg> <out.webp> <preview.png>`; its coordinates are that
+photo's). The screens come from the raw captures in the ACE project:
+
+```sh
+python scripts/ace-screens.py ../ow1_ACE/portfolio/screenshots/raw public/media/ace
+```
+
+Both need Pillow (and numpy for the frame).
 
 ## Design rule
 
@@ -62,7 +79,9 @@ ffmpeg -i capture.mp4 -an -vf fps=30 -c:v libx264 -preset slow -crf 21 -g 5 -bf 
 Elements with the `screen-only` class (the fixed site header with the "MV" monogram, the
 email and "PDF" links and the blurred fade beneath it) appear on the website only and are hidden in the PDF.
 Elements with the `print-only` class appear in the PDF only: the email address on the cover, since the PDF has no header,
-and each Result's strip of numbered screens, built by `src/main.js` from its first device's screens.
+and each Result's sheets of steps, built by `src/main.js` from its first device's screens: at most
+three steps to a page, as many as fit (`scripts/pdf.mjs` paginates them), the screens stacked on
+the left, their decisions and user feedback in columns beside them.
 `npm run pdf` copies the PDF into `public/` and `dist/` so the "PDF" link works.
 
 ## PDF on push
